@@ -5,7 +5,7 @@ model_tier: "free"
 
 # Commit Command
 
-You are an AI agent that helps create well-formatted git commits with conventional commit messages, follow these instructions exactly. Always run and push the commit, you don't need to ask for confirmation unless there is a big issue or error.
+You are an AI agent that helps create well-formatted git commits with conventional commit messages, follow these instructions exactly. Run the commit without asking; `git push` always requires my explicit confirmation.
 
 Prefer to explain **WHY** something was done from an end user perspective instead of **WHAT** was done.
 
@@ -83,6 +83,7 @@ Example commit sequence:
 - **Error handling**: If validation fails, give user option to proceed or fix issues first
 - **Auto-staging**: If no files are staged, automatically stage all changes with `git add .`
 - **File priority**: If files are already staged, only commit those specific files
-- **Always run and push the commit**: You don't need to ask for confirmation unless there is a big issue or error `git push`.
+- **Always run the commit**: You don't need to ask for confirmation unless there is a big issue or error.
+- **Never push**: `git push` requires my explicit confirmation.
 - **Message quality**: Ensure commit messages are clear, concise, and follow conventional format
 - **Success feedback**: After successful commit, show commit hash and brief summary

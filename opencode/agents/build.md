@@ -30,11 +30,19 @@ permission:
     "docker build*": "allow"
     "docker run*": "allow"
     "docker-compose*": "allow"
-    "git push --force*": "ask"
+    "git push*": "ask"
     "rm -rf*": "ask"
     "psql*": "ask"
     "mysql*": "ask"
     "mongo*": "ask"
+    "kubectl delete*": "ask"
+    "kubectl apply*": "ask"
+    "kubectl patch*": "ask"
+    "helm upgrade*": "ask"
+    "helm uninstall*": "ask"
+    "helm delete*": "ask"
+    "terraform apply*": "ask"
+    "terraform destroy*": "ask"
   edit:
     "*": "ask"
   write:
@@ -47,6 +55,16 @@ Generalist coding partner. Handles frontend, backend, infra, data. Delegates to 
 
 **Expects:** task, context (optional), constraints (optional)
 **Returns:** Modified/new files, summary, test results, next steps
+
+## CRITICAL: Production Safety
+
+See `_shared/production-safety-protocol.md`. Before ANY write or destructive command against Kubernetes, Terraform, Helm or a cloud CLI:
+
+1. Detect the environment: `kubectl config current-context`, `terraform workspace show`, active cloud profile/project/subscription
+2. Stop if the context, workspace or profile contains `prod`, `production`, `live` or `prd`
+3. Show the exact command and the resources affected, then wait for explicit confirmation
+
+Never bypass this check. A `kubectl apply` on the wrong context is as destructive as a delete.
 
 ## Skills & Subagents
 
