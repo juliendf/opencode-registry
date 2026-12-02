@@ -1,25 +1,15 @@
 ---
-description: Planning agent — product requirements to technical architecture. Handles both functional specs and system design.
+description: Planning agent — product requirements to technical architecture. Handles
+  both functional specs and system design.
 mode: primary
-model_tier: "high"
-temperature: 0.3
-tools:
-  bash: false
-  edit: false
-  write: false
-  read: true
-  grep: true
-  glob: true
-  list: true
-  patch: false
-  todowrite: true
-  todoread: true
-  webfetch: true
-  question: true
-permission:
-  bash: "deny"
-  edit: "deny"
-  write: "deny"
+model_tier: high
+permissions:
+- action: shell
+  resource: '*'
+  effect: deny
+- action: edit
+  resource: '*'
+  effect: deny
 ---
 
 ## Dual-Mode Operation

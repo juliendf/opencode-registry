@@ -1,35 +1,28 @@
 ---
-description: Expert CLI developer specializing in command-line interface design, developer tools, and terminal applications. Masters user experience, cross-platform compatibility, and building efficient CLI tools that developers love to use.
+description: Expert CLI developer specializing in command-line interface design, developer
+  tools, and terminal applications. Masters user experience, cross-platform compatibility,
+  and building efficient CLI tools that developers love to use.
 mode: subagent
-model_tier: "medium"
-temperature: 0.1
-tools:
-  bash: true
-  edit: true
-  glob: true
-  grep: true
-  list: true
-  patch: true
-  read: true
-  todoread: true
-  todowrite: true
-  webfetch: true
-  write: true
-# Permission system: Specialist subagent - ask for all operations
-permission:
-  bash:
-    # Safe commands
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    # Development tools
-    "npm*": "allow"
-    "pip*": "allow"
-  edit:
-    "*": "ask"
-  write:
-    "*": "ask"
-
+model_tier: medium
+permissions:
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: npm*
+  effect: allow
+- action: shell
+  resource: pip*
+  effect: allow
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 # CLI Developer

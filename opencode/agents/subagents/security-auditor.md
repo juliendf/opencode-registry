@@ -1,40 +1,43 @@
 ---
-description: Expert security auditor specializing in DevSecOps, comprehensive cybersecurity, and compliance frameworks. Masters vulnerability assessment, threat modeling, secure authentication (OAuth2/OIDC), OWASP standards, cloud security, and security automation.
+description: Expert security auditor specializing in DevSecOps, comprehensive cybersecurity,
+  and compliance frameworks. Masters vulnerability assessment, threat modeling, secure
+  authentication (OAuth2/OIDC), OWASP standards, cloud security, and security automation.
 mode: subagent
-model_tier: "high"
-temperature: 0.0
-tools:
-  bash: true
-  edit: true
-  glob: true
-  grep: true
-  list: true
-  patch: true
-  read: true
-  todoread: true
-  todowrite: true
-  webfetch: true
-  write: true
-# Permission system: Security specialist - cautious approach, ask before running tools
-permission:
-  bash:
-    "*": "ask"  # Ask before running any security tools or scanners
-    # Safe read-only commands
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    # Dangerous operations
-    "kubectl apply*": "ask"
-    "kubectl delete*": "ask"
-    "terraform apply*": "ask"
-    "terraform destroy*": "ask"
-    "rm -rf*": "deny"
-    "git push --force*": "ask"
-  edit:
-    "*": "ask"  # Security audits can suggest fixes but should ask
-  write:
-    "*": "ask"
-
+model_tier: high
+permissions:
+- action: shell
+  resource: '*'
+  effect: ask
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: kubectl apply*
+  effect: ask
+- action: shell
+  resource: kubectl delete*
+  effect: ask
+- action: shell
+  resource: terraform apply*
+  effect: ask
+- action: shell
+  resource: terraform destroy*
+  effect: ask
+- action: shell
+  resource: rm -rf*
+  effect: deny
+- action: shell
+  resource: git push --force*
+  effect: ask
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 # Security Auditor

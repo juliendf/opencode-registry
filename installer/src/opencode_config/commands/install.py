@@ -62,6 +62,11 @@ def _check_model_tiers(config: Config, db: InstalledDB):
     is_flag=True,
     help="Remove model selectors so components inherit the active session model",
 )
+@click.option(
+    "--force",
+    is_flag=True,
+    help="Overwrite locally modified files (backing them up first)",
+)
 def install(
     component_id: str,
     group: str,
@@ -69,6 +74,7 @@ def install(
     target: str,
     model: str,
     inherit_model: bool,
+    force: bool,
 ):
     """Install a component or bundle."""
     if model and inherit_model:
@@ -105,7 +111,7 @@ def install(
         target_dir.mkdir(parents=True, exist_ok=True)
 
     # Initialize CopyManager
-    copy_manager = CopyManager(registry_path, target_dir, config)
+    copy_manager = CopyManager(registry_path, target_dir, config, db=db)
     install_method = "copy"
 
     console.print(f"[dim]Installation method: {install_method}[/dim]")
@@ -151,6 +157,7 @@ def install(
                 dry_run=dry_run,
                 model_override=model,
                 inherit_model=inherit_model,
+                force=force,
             )
 
             if success and not dry_run:
@@ -213,6 +220,7 @@ def install(
             dry_run=dry_run,
             model_override=model,
             inherit_model=inherit_model,
+            force=force,
         )
 
         if success and not dry_run:

@@ -1,7 +1,6 @@
 ---
-name: Communication Style
-description: Shared communication style and engagement model guidelines for specialist subagents
-type: shared-config
+description: Shared communication style and engagement model guidelines for specialist
+  subagents
 mode: subagent
 hidden: true
 ---

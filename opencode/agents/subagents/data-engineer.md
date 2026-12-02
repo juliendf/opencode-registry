@@ -1,41 +1,43 @@
 ---
-description: Expert data engineer specializing in building scalable data pipelines, ETL/ELT processes, and data infrastructure. Masters big data technologies and cloud platforms with focus on reliable, efficient, and cost-optimized data platforms.
+description: Expert data engineer specializing in building scalable data pipelines,
+  ETL/ELT processes, and data infrastructure. Masters big data technologies and cloud
+  platforms with focus on reliable, efficient, and cost-optimized data platforms.
 mode: subagent
-model_tier: "medium"
-temperature: 0.0
-tools:
-  bash: true
-  edit: true
-  glob: true
-  grep: true
-  list: true
-  patch: true
-  read: true
-  todoread: true
-  todowrite: true
-  webfetch: true
-  write: true
-# Permission system: Data/AI specialist - ask for DB operations, allow analysis tools
-permission:
-  bash:
-    # Database operations - always ask (production data safety)
-    "psql*": "ask"
-    "mysql*": "ask"
-    "mongo*": "ask"
-    "sqlite*": "ask"
-    "redis-cli*": "ask"
-    # Data analysis tools allowed
-    "python*": "allow"
-    "jupyter*": "allow"
-    # Safe commands
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-  edit:
-    "*": "ask"
-  write:
-    "*": "ask"
-
+model_tier: medium
+permissions:
+- action: shell
+  resource: psql*
+  effect: ask
+- action: shell
+  resource: mysql*
+  effect: ask
+- action: shell
+  resource: mongo*
+  effect: ask
+- action: shell
+  resource: sqlite*
+  effect: ask
+- action: shell
+  resource: redis-cli*
+  effect: ask
+- action: shell
+  resource: python*
+  effect: allow
+- action: shell
+  resource: jupyter*
+  effect: allow
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 # Data Engineer
