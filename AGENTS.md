@@ -171,6 +171,21 @@ fix: Handle missing frontmatter gracefully
 docs: Update README with new commands
 ```
 
+## Branching & Worktrees
+
+**Never commit directly to `main`.** Work in a git worktree on a feature branch; the user pushes and opens the Merge Request.
+
+```bash
+# From a worktree root (bare repo — worktrees are sibling directories)
+git worktree add ../<slug> feat/<slug>
+cd ../<slug>
+```
+
+- Branch naming: `feat/<slug>`, `fix/<slug>`, `docs/<slug>`
+- Worktree directory name matches the branch slug (e.g. `prod-safety-guard` for `feat/prod-safety-guard`)
+- Commit locally only — never push from an agent session
+- Clean up when merged: `git worktree remove ../<slug>`
+
 ## Critical Rules
 
 1. **Never hardcode paths** - Use `Path.home()` and `os.path.expanduser()`
@@ -180,6 +195,7 @@ docs: Update README with new commands
 5. **Test before PR** - Ensure `pytest` passes
 6. **Use --dry-run** - Preview changes in new features
 7. **Follow semver** - Don't break backward compatibility
+8. **Never commit to `main`** - Work in a worktree on a feature branch (see Branching & Worktrees)
 
 ## Key Patterns
 
