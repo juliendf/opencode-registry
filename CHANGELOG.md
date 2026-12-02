@@ -51,6 +51,33 @@ listings while their bodies remain readable as shared prompt fragments via
   treats any unknown file as modified (fail safe). One `--force` run after
   upgrading re-establishes fingerprints.
 
+### Upgrade from v1.0.0
+
+Existing installs still contain V1 frontmatter and have no per-file
+fingerprints, so the first recopy is treated as "locally modified" and skipped
+without `--force`:
+
+```bash
+# 1. Pull the merged registry
+cd <registry checkout> && git pull
+
+# 2. Reinstall the CLI (installer code changed) — uv tool or pip, as you installed it
+uv tool install --force ./installer
+# or: pip install -e ./installer
+
+# 3. First recopy: --force backs up every replaced file to <file>.<timestamp>.bak
+opencode-config install --group advanced --force
+
+# 4. Verify, then remove the backups once satisfied
+opencode-config status
+grep -rl "temperature:" ~/.config/opencode/agents/   # expect no output
+find ~/.config/opencode -name "*.bak" -delete        # optional
+```
+
+Subsequent `update` runs need no `--force` unless you edited an installed file
+yourself. Backups use the `.bak` extension, so OpenCode (which only loads
+`.md`) never picks them up.
+
 ## v1.0.0 — Major Reorganization
 
 ### Breaking Changes
