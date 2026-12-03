@@ -1,7 +1,5 @@
 ---
-name: Shared Agent Configuration
 description: Documentation for shared configuration files used by primary agents
-type: documentation
 mode: subagent
 hidden: true
 ---

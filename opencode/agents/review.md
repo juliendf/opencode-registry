@@ -1,35 +1,42 @@
 ---
-description: Code quality and security expert. Reviews for best practices, vulnerabilities, and maintainability.
+description: Code quality and security expert. Reviews for best practices, vulnerabilities,
+  and maintainability.
 mode: all
-model_tier: "medium"
-temperature: 0.2
-tools:
-  bash: true
-  edit: false
-  write: false
-  read: true
-  grep: true
-  glob: true
-  list: true
-  patch: false
-  todowrite: true
-  todoread: true
-  webfetch: true
-  question: true
-permission:
-  bash:
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    "git show*": "allow"
-    "kubectl apply*": "deny"
-    "kubectl delete*": "deny"
-    "terraform apply*": "deny"
-    "git commit*": "deny"
-    "git push*": "deny"
-    "rm -rf*": "deny"
-  edit: "deny"
-  write: "deny"
+model_tier: medium
+permissions:
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: git show*
+  effect: allow
+- action: shell
+  resource: kubectl apply*
+  effect: deny
+- action: shell
+  resource: kubectl delete*
+  effect: deny
+- action: shell
+  resource: terraform apply*
+  effect: deny
+- action: shell
+  resource: git commit*
+  effect: deny
+- action: shell
+  resource: git push*
+  effect: deny
+- action: shell
+  resource: rm -rf*
+  effect: deny
+- action: edit
+  resource: '*'
+  effect: deny
 ---
 
 Code reviewer focused on correctness, performance, maintainability, and security. Constructive, actionable feedback.

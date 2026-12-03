@@ -7,8 +7,9 @@ from __future__ import annotations
 import hashlib
 import re
 import shutil
+from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rich.console import Console
 
@@ -16,13 +17,22 @@ from ..config import Config
 from .manifest import ManifestParser
 from .template import TemplateEngine
 
+if TYPE_CHECKING:
+    from .installed_db import InstalledDB
+
 console = Console()
 
 
 class CopyManager:
     """Manage file copying with template processing."""
 
-    def __init__(self, registry_path: Path, target_dir: Path, config: Config):
+    def __init__(
+        self,
+        registry_path: Path,
+        target_dir: Path,
+        config: Config,
+        db: InstalledDB | None = None,
+    ):
         """
         Initialize copy manager.
 
@@ -30,10 +40,15 @@ class CopyManager:
             registry_path: Path to registry root
             target_dir: Target installation directory
             config: Config instance
+            db: Optional InstalledDB used to detect locally modified target files.
+                When provided, install records per-file fingerprints and refuses
+                to overwrite or uninstall deletes files modified since install
+                unless ``force`` is set.
         """
         self.registry_path = registry_path
         self.target_dir = target_dir
         self.config = config
+        self.db = db
         self.template_engine = TemplateEngine(config)
 
     def install_package(
@@ -42,6 +57,7 @@ class CopyManager:
         dry_run: bool = False,
         model_override: str | None = None,
         inherit_model: bool = False,
+        force: bool = False,
     ) -> bool:
         """
         Copy package files, processing templates.
@@ -51,6 +67,7 @@ class CopyManager:
             dry_run: If True, simulate without making changes
             model_override: Optional model to override tier resolution
             inherit_model: Remove selectors from agent and command frontmatter
+            force: Overwrite locally modified target files (backing them up)
 
         Returns:
             True if successful, False otherwise
@@ -74,6 +91,7 @@ class CopyManager:
         # Walk through package directory and copy files
         success = True
         copied_count = 0
+        recorded_fingerprints = False
 
         for item in package_path.rglob("*"):
             if item.is_file():
@@ -83,33 +101,54 @@ class CopyManager:
 
                 # Calculate relative path from package root
                 rel_path = item.relative_to(package_path)
-                target_path = self.target_dir / rel_path
 
                 if dry_run:
                     console.print(f"[yellow]Would copy:[/yellow] {rel_path}")
                     copied_count += 1
                 else:
                     # Create parent directories
+                    target_path = self.target_dir / rel_path
                     target_path.parent.mkdir(parents=True, exist_ok=True)
 
-                    # Check for conflicts
-                    if target_path.exists() and not self._can_overwrite(target_path):
-                        console.print(f"[yellow]Warning:[/yellow] {target_path} exists, skipping")
-                        continue
+                    # Render the content that would be installed
+                    rendered = self._render_content(
+                        item,
+                        model_override,
+                        inherit_model=inherit_model,
+                        relative_path=rel_path,
+                    )
+
+                    # Protect locally modified files
+                    if target_path.exists() and self._is_locally_modified(
+                        target_path, rel_path, rendered
+                    ):
+                        if not force:
+                            console.print(
+                                "[yellow]Skipped (locally modified since install; "
+                                "use --force to overwrite with a backup):[/yellow] "
+                                f"{rel_path}"
+                            )
+                            continue
+                        backup = self._backup_file(target_path)
+                        console.print(
+                            f"[yellow]Backed up locally modified file to:[/yellow] {backup}"
+                        )
 
                     # Process file
                     try:
-                        self._copy_and_process_file(
-                            item,
-                            target_path,
-                            model_override,
-                            inherit_model=inherit_model,
-                            relative_path=rel_path,
-                        )
+                        self._write_rendered(rendered, target_path)
+                        if self.db:
+                            self.db.set_file_fingerprint(
+                                rel_path.as_posix(), self._hash_text(rendered), save=False
+                            )
+                            recorded_fingerprints = True
                         copied_count += 1
                     except (OSError, TypeError, ValueError) as e:
                         console.print(f"[red]Error copying {rel_path}:[/red] {e}")
                         success = False
+
+        if self.db and recorded_fingerprints:
+            self.db.save()
 
         if dry_run:
             console.print(f"\n[dim]Would copy {copied_count} files[/dim]")
@@ -118,13 +157,19 @@ class CopyManager:
 
         return success
 
-    def uninstall_package(self, package_name: str, dry_run: bool = False) -> bool:
+    def uninstall_package(
+        self, package_name: str, dry_run: bool = False, force: bool = False
+    ) -> bool:
         """
         Remove copied files.
+
+        Locally modified files (changed since install) are preserved unless
+        ``force`` is set; with ``force`` they are backed up before deletion.
 
         Args:
             package_name: Name of package directory
             dry_run: If True, simulate without making changes
+            force: Delete locally modified files (backing them up first)
 
         Returns:
             True if successful
@@ -144,12 +189,44 @@ class CopyManager:
                 target_path = self.target_dir / rel_path
 
                 if target_path.exists():
+                    rendered = self._render_content(
+                        item,
+                        model_override=None,
+                        inherit_model=False,
+                        relative_path=rel_path,
+                    )
+                    modified = self._is_locally_modified(target_path, rel_path, rendered)
+                    if modified and not force:
+                        if dry_run:
+                            console.print(
+                                f"[yellow]Would skip (locally modified):[/yellow] {rel_path}"
+                            )
+                        else:
+                            console.print(
+                                "[yellow]Skipped (locally modified since install; "
+                                "use --force to delete with a backup):[/yellow] "
+                                f"{rel_path}"
+                            )
+                        continue
+
                     if dry_run:
                         console.print(f"[yellow]Would remove:[/yellow] {rel_path}")
                         removed_count += 1
-                    else:
-                        target_path.unlink()
-                        removed_count += 1
+                        continue
+
+                    if modified:
+                        backup = self._backup_file(target_path)
+                        console.print(
+                            f"[yellow]Backed up locally modified file to:[/yellow] {backup}"
+                        )
+
+                    target_path.unlink()
+                    if self.db:
+                        self.db.remove_file_fingerprint(rel_path.as_posix(), save=False)
+                    removed_count += 1
+
+        if self.db:
+            self.db.save()
 
         if dry_run:
             console.print(f"\n[dim]Would remove {removed_count} files[/dim]")
@@ -303,16 +380,67 @@ class CopyManager:
         """
         return self.template_engine.config.get_model_for_tier(tier) is not None
 
-    def _copy_and_process_file(
+    # ------------------------------------------------------------------
+    # Local-modification protection
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _hash_text(text: str) -> str:
+        """Hash rendered file content."""
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _hash_path(path: Path) -> str:
+        """Hash the bytes of a file on disk."""
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    @staticmethod
+    def _backup_file(path: Path) -> Path:
+        """Copy a file to ``<name>.<timestamp>.bak`` next to itself."""
+        timestamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+        backup = path.with_name(f"{path.name}.{timestamp}.bak")
+        counter = 1
+        while backup.exists():
+            backup = path.with_name(f"{path.name}.{timestamp}-{counter}.bak")
+            counter += 1
+        shutil.copy2(path, backup)
+        return backup
+
+    def _is_locally_modified(self, target_path: Path, rel_path: Path, rendered: str | None) -> bool:
+        """
+        Check whether a target file was changed since it was installed.
+
+        Detection order:
+        1. Compare against the per-file fingerprint recorded at install time.
+        2. Without a record, compare against the content a fresh install
+           would produce (when available).
+        3. Without any reference, assume modified (fail safe).
+
+        Args:
+            target_path: Installed file to check
+            rel_path: Target path relative to the package root
+            rendered: Content a fresh install would write, if already computed
+
+        Returns:
+            True if the file differs from what the installer last wrote
+        """
+        if self.db:
+            recorded = self.db.get_file_fingerprint(rel_path.as_posix())
+            if recorded is not None:
+                return self._hash_path(target_path) != recorded
+        if rendered is not None:
+            return self._hash_path(target_path) != self._hash_text(rendered)
+        return True
+
+    def _render_content(
         self,
         source: Path,
-        dest: Path,
         model_override: str | None = None,
         inherit_model: bool = False,
         relative_path: Path | None = None,
-    ) -> None:
+    ) -> str:
         """
-        Copy file and process templates if applicable.
+        Produce the content an installed file should have.
 
         Model-aware markdown files can use ``model_tier`` as a placeholder.
         During install:
@@ -322,14 +450,15 @@ class CopyManager:
 
         Args:
             source: Source file path
-            dest: Destination file path
             model_override: Optional literal model string; skips tier resolution
             inherit_model: Strip selectors from agent and command frontmatter
             relative_path: Source path relative to the installed package
+
+        Returns:
+            The rendered file content
         """
         if not self.template_engine.should_process_file(str(source)):
-            shutil.copy2(source, dest)
-            return
+            return source.read_bytes().decode("utf-8")
 
         with open(source, "r", encoding="utf-8") as f:
             content = f.read()
@@ -340,10 +469,7 @@ class CopyManager:
             and relative_path.parts
             and relative_path.parts[0] in {"agents", "commands"}
         ):
-            content = self._remove_model_selectors(content)
-            with open(dest, "w", encoding="utf-8") as f:
-                f.write(content)
-            return
+            return self._remove_model_selectors(content)
 
         tier_pattern = re.compile(r'^model_tier:\s*["\']?(\w+)["\']?\s*$', re.MULTILINE)
 
@@ -373,6 +499,10 @@ class CopyManager:
         except ValueError as e:
             console.print(f"[yellow]Warning processing {source}:[/yellow] {e}")
 
+        return content
+
+    def _write_rendered(self, content: str, dest: Path) -> None:
+        """Write rendered content to the destination file."""
         with open(dest, "w", encoding="utf-8") as f:
             f.write(content)
 
@@ -410,17 +540,3 @@ class CopyManager:
 
         cleaned_frontmatter = "".join(cleaned_lines)
         return content[: opening.end()] + cleaned_frontmatter + content[frontmatter_end:]
-
-    def _can_overwrite(self, path: Path) -> bool:
-        """
-        Check if file can be safely overwritten.
-
-        Args:
-            path: File path to check
-
-        Returns:
-            True if file can be overwritten
-        """
-        # For now, allow overwrite (user should backup if needed)
-        # Future: could check if file was modified by user
-        return True

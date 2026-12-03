@@ -1,41 +1,44 @@
 ---
-description: Build production ML systems with PyTorch 2.x, TensorFlow, and modern ML frameworks. Implements model serving, feature engineering, A/B testing, and monitoring. Use PROACTIVELY for ML model deployment, inference optimization, or production ML infrastructure.
+description: Build production ML systems with PyTorch 2.x, TensorFlow, and modern
+  ML frameworks. Implements model serving, feature engineering, A/B testing, and monitoring.
+  Use PROACTIVELY for ML model deployment, inference optimization, or production ML
+  infrastructure.
 mode: subagent
-model_tier: "high"
-temperature: 0.1
-tools:
-  bash: true
-  edit: true
-  glob: true
-  grep: true
-  list: true
-  patch: true
-  read: true
-  todoread: true
-  todowrite: true
-  webfetch: true
-  write: true
-# Permission system: Data/AI specialist - ask for DB operations, allow analysis tools
-permission:
-  bash:
-    # Database operations - always ask (production data safety)
-    "psql*": "ask"
-    "mysql*": "ask"
-    "mongo*": "ask"
-    "sqlite*": "ask"
-    "redis-cli*": "ask"
-    # Data analysis tools allowed
-    "python*": "allow"
-    "jupyter*": "allow"
-    # Safe commands
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-  edit:
-    "*": "ask"
-  write:
-    "*": "ask"
-
+model_tier: high
+permissions:
+- action: shell
+  resource: psql*
+  effect: ask
+- action: shell
+  resource: mysql*
+  effect: ask
+- action: shell
+  resource: mongo*
+  effect: ask
+- action: shell
+  resource: sqlite*
+  effect: ask
+- action: shell
+  resource: redis-cli*
+  effect: ask
+- action: shell
+  resource: python*
+  effect: allow
+- action: shell
+  resource: jupyter*
+  effect: allow
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 # ML Engineer

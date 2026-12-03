@@ -29,7 +29,12 @@ console = Console()
     is_flag=True,
     help="Remove model selectors so components inherit the active session model",
 )
-def update(component_id: str, all: bool, dry_run: bool, inherit_model: bool):
+@click.option(
+    "--force",
+    is_flag=True,
+    help="Overwrite locally modified files (backing them up first)",
+)
+def update(component_id: str, all: bool, dry_run: bool, inherit_model: bool, force: bool):
     """Update installed components to latest available versions.
 
     Re-copies the registry package when updates are found, applying configured tiers unless inheritance is requested.
@@ -79,7 +84,7 @@ def update(component_id: str, all: bool, dry_run: bool, inherit_model: bool):
 
     # Detect what's actually on disk
     target_dir = Path(config.target_dir).expanduser()
-    copy_manager = CopyManager(registry_path, target_dir, config)
+    copy_manager = CopyManager(registry_path, target_dir, config, db=db)
     detected = copy_manager.detect_installed_components()
 
     # Build set of component IDs actually present on disk
@@ -206,7 +211,7 @@ def update(component_id: str, all: bool, dry_run: bool, inherit_model: bool):
         console.print("[dim]Model tiers will be re-applied from current configuration[/dim]\n")
 
     target_dir = Path(config.target_dir).expanduser()
-    copy_manager = CopyManager(registry_path, target_dir, config)
+    copy_manager = CopyManager(registry_path, target_dir, config, db=db)
 
     with Progress(
         SpinnerColumn(), TextColumn("[progress.description]{task.description}")
@@ -214,9 +219,9 @@ def update(component_id: str, all: bool, dry_run: bool, inherit_model: bool):
         progress.add_task("Updating...", total=None)
 
         # Uninstall then reinstall to pick up registry changes + re-apply model tiers
-        copy_manager.uninstall_package("opencode", dry_run=False)
+        copy_manager.uninstall_package("opencode", dry_run=False, force=force)
         success = copy_manager.install_package(
-            "opencode", dry_run=False, inherit_model=inherit_model
+            "opencode", dry_run=False, inherit_model=inherit_model, force=force
         )
 
         if success:

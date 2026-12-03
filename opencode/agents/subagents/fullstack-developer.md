@@ -1,35 +1,28 @@
 ---
-description: End-to-end feature owner with expertise across the entire stack. Delivers complete solutions from database to UI with focus on seamless integration and optimal user experience.
+description: End-to-end feature owner with expertise across the entire stack. Delivers
+  complete solutions from database to UI with focus on seamless integration and optimal
+  user experience.
 mode: subagent
-model_tier: "medium"
-temperature: 0.1
-tools:
-  bash: true
-  edit: true
-  glob: true
-  grep: true
-  list: true
-  patch: true
-  read: true
-  todoread: true
-  todowrite: true
-  webfetch: true
-  write: true
-# Permission system: Specialist subagent - ask for all operations
-permission:
-  bash:
-    # Safe commands
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    # Development tools
-    "npm*": "allow"
-    "pip*": "allow"
-  edit:
-    "*": "ask"
-  write:
-    "*": "ask"
-
+model_tier: medium
+permissions:
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: npm*
+  effect: allow
+- action: shell
+  resource: pip*
+  effect: allow
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 # Fullstack Developer

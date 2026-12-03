@@ -1,7 +1,5 @@
 ---
-name: Production Safety Protocol
 description: Shared production environment safety protocol for infrastructure agents
-type: shared-config
 mode: subagent
 hidden: true
 ---

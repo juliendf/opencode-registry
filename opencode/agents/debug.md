@@ -1,38 +1,45 @@
 ---
-description: Debugging agent that investigates issues, identifies root causes, and fixes them.
+description: Debugging agent that investigates issues, identifies root causes, and
+  fixes them.
 mode: primary
-model_tier: "medium"
-temperature: 0.1
-tools:
-  bash: true
-  edit: true
-  write: true
-  read: true
-  grep: true
-  glob: true
-  list: true
-  patch: true
-  todowrite: true
-  todoread: true
-  webfetch: true
-  question: true
-permission:
-  bash:
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    "git show*": "allow"
-    "kubectl apply*": "deny"
-    "kubectl create*": "deny"
-    "kubectl delete*": "deny"
-    "terraform apply*": "deny"
-    "terraform destroy*": "deny"
-    "git push --force*": "deny"
-    "rm -rf*": "ask"
-  edit:
-    "*": "ask"
-  write:
-    "*": "ask"
+model_tier: medium
+permissions:
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: git show*
+  effect: allow
+- action: shell
+  resource: kubectl apply*
+  effect: deny
+- action: shell
+  resource: kubectl create*
+  effect: deny
+- action: shell
+  resource: kubectl delete*
+  effect: deny
+- action: shell
+  resource: terraform apply*
+  effect: deny
+- action: shell
+  resource: terraform destroy*
+  effect: deny
+- action: shell
+  resource: git push --force*
+  effect: deny
+- action: shell
+  resource: rm -rf*
+  effect: ask
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 Investigate issues end-to-end: find root cause, understand it, fix it. Own the full cycle — diagnosis and implementation.

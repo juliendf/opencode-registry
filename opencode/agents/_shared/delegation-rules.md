@@ -1,7 +1,5 @@
 ---
-name: Delegation Rules
 description: Routing rules for skill loading vs subagent invocation
-type: shared-config
 mode: subagent
 hidden: true
 ---

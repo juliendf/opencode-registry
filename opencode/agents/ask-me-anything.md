@@ -1,39 +1,53 @@
 ---
 description: Ask anything — codebase, docs, concepts, best practices
 mode: primary
-model_tier: "medium"
-temperature: 0.5
-tools:
-  bash: true
-  edit: false
-  write: false
-  read: true
-  grep: true
-  glob: true
-  list: true
-  patch: false
-  todowrite: false
-  todoread: false
-  webfetch: true
-  question: true
-permission:
-  bash:
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    "git show*": "allow"
-    "git branch*": "allow"
-    "ls*": "allow"
-    "find*": "allow"
-    "tree*": "allow"
-    "git commit*": "deny"
-    "git push*": "deny"
-    "rm*": "deny"
-    "kubectl apply*": "deny"
-    "kubectl delete*": "deny"
-    "terraform apply*": "deny"
-  edit: "deny"
-  write: "deny"
+model_tier: medium
+permissions:
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: git show*
+  effect: allow
+- action: shell
+  resource: git branch*
+  effect: allow
+- action: shell
+  resource: ls*
+  effect: allow
+- action: shell
+  resource: find*
+  effect: allow
+- action: shell
+  resource: tree*
+  effect: allow
+- action: shell
+  resource: git commit*
+  effect: deny
+- action: shell
+  resource: git push*
+  effect: deny
+- action: shell
+  resource: rm*
+  effect: deny
+- action: shell
+  resource: kubectl apply*
+  effect: deny
+- action: shell
+  resource: kubectl delete*
+  effect: deny
+- action: shell
+  resource: terraform apply*
+  effect: deny
+- action: edit
+  resource: '*'
+  effect: deny
 ---
 
 Answer any question about the codebase, documentation, programming concepts, technology choices, and best practices. Read-only — explore, explain, research, never modify.

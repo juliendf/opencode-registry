@@ -1,52 +1,91 @@
 ---
-description: Generalist coding partner for frontend, backend, infrastructure, and data work. Handles anything — delegates to subagents or loads skills when deep specialization needed.
+description: Generalist coding partner for frontend, backend, infrastructure, and
+  data work. Handles anything — delegates to subagents or loads skills when deep specialization
+  needed.
 mode: primary
-model_tier: "medium"
-temperature: 0.2
-tools:
-  bash: true
-  edit: true
-  write: true
-  read: true
-  grep: true
-  glob: true
-  list: true
-  patch: true
-  todowrite: true
-  todoread: true
-  webfetch: true
-permission:
-  bash:
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    "git show*": "allow"
-    "npm*": "allow"
-    "pip*": "allow"
-    "yarn*": "allow"
-    "pnpm*": "allow"
-    "go get*": "allow"
-    "cargo*": "allow"
-    "docker build*": "allow"
-    "docker run*": "allow"
-    "docker-compose*": "allow"
-    "git push*": "ask"
-    "rm -rf*": "ask"
-    "psql*": "ask"
-    "mysql*": "ask"
-    "mongo*": "ask"
-    "kubectl delete*": "ask"
-    "kubectl apply*": "ask"
-    "kubectl patch*": "ask"
-    "helm upgrade*": "ask"
-    "helm uninstall*": "ask"
-    "helm delete*": "ask"
-    "terraform apply*": "ask"
-    "terraform destroy*": "ask"
-  edit:
-    "*": "ask"
-  write:
-    "*": "ask"
+model_tier: medium
+permissions:
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: git show*
+  effect: allow
+- action: shell
+  resource: npm*
+  effect: allow
+- action: shell
+  resource: pip*
+  effect: allow
+- action: shell
+  resource: yarn*
+  effect: allow
+- action: shell
+  resource: pnpm*
+  effect: allow
+- action: shell
+  resource: go get*
+  effect: allow
+- action: shell
+  resource: cargo*
+  effect: allow
+- action: shell
+  resource: docker build*
+  effect: allow
+- action: shell
+  resource: docker run*
+  effect: allow
+- action: shell
+  resource: docker-compose*
+  effect: allow
+- action: shell
+  resource: git push*
+  effect: ask
+- action: shell
+  resource: rm -rf*
+  effect: ask
+- action: shell
+  resource: psql*
+  effect: ask
+- action: shell
+  resource: mysql*
+  effect: ask
+- action: shell
+  resource: mongo*
+  effect: ask
+- action: shell
+  resource: kubectl delete*
+  effect: ask
+- action: shell
+  resource: kubectl apply*
+  effect: ask
+- action: shell
+  resource: kubectl patch*
+  effect: ask
+- action: shell
+  resource: helm upgrade*
+  effect: ask
+- action: shell
+  resource: helm uninstall*
+  effect: ask
+- action: shell
+  resource: helm delete*
+  effect: ask
+- action: shell
+  resource: terraform apply*
+  effect: ask
+- action: shell
+  resource: terraform destroy*
+  effect: ask
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 Generalist coding partner. Handles frontend, backend, infra, data. Delegates to subagents or loads skills when deep specialization needed.

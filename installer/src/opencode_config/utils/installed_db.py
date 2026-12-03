@@ -24,7 +24,10 @@ class InstalledDB:
         """Load database from file or create default."""
         if self.db_path.exists():
             with open(self.db_path, "r") as f:
-                return json.load(f)
+                data = json.load(f)
+            # Migrate databases created before per-file fingerprints existed.
+            data.setdefault("fileFingerprints", {})
+            return data
         return self._create_default()
 
     def _create_default(self) -> dict[str, Any]:
@@ -36,6 +39,7 @@ class InstalledDB:
             "targetDirectory": str(Path.home() / ".config" / "opencode"),
             "registry": {"source": "local", "path": None},
             "installed": {"agents": {}, "subagents": {}, "skills": {}, "commands": {}},
+            "fileFingerprints": {},
             "bundles": {},
             "logs": {"installation": []},
             "metadata": {
@@ -151,6 +155,28 @@ class InstalledDB:
         """Set the registry path."""
         self.data["registry"]["path"] = path
         self.save()
+
+    def get_file_fingerprint(self, rel_path: str) -> str | None:
+        """Get the recorded hash of an installed file, keyed by package-relative path."""
+        fingerprints: Any = self.data.get("fileFingerprints")
+        if not isinstance(fingerprints, dict):
+            return None
+        return fingerprints.get(rel_path)
+
+    def set_file_fingerprint(self, rel_path: str, fingerprint: str, save: bool = True):
+        """Record the hash of an installed file, keyed by package-relative path."""
+        fingerprints = self.data.setdefault("fileFingerprints", {})
+        fingerprints[rel_path] = fingerprint
+        if save:
+            self.save()
+
+    def remove_file_fingerprint(self, rel_path: str, save: bool = True):
+        """Forget the recorded hash of an installed file."""
+        fingerprints = self.data.get("fileFingerprints")
+        if isinstance(fingerprints, dict):
+            fingerprints.pop(rel_path, None)
+        if save:
+            self.save()
 
     def sync_from_detected(
         self,

@@ -1,73 +1,149 @@
 ---
-description: Infrastructure engineer for cloud, Kubernetes, Terraform, CI/CD, GitOps, and platform engineering. Masters AWS/GCP/Azure, EKS/GKE/AKS, ArgoCD/Flux, and modern deployment automation. Use for infrastructure provisioning, pipeline design, and platform work.
+description: Infrastructure engineer for cloud, Kubernetes, Terraform, CI/CD, GitOps,
+  and platform engineering. Masters AWS/GCP/Azure, EKS/GKE/AKS, ArgoCD/Flux, and modern
+  deployment automation. Use for infrastructure provisioning, pipeline design, and
+  platform work.
 mode: subagent
-model_tier: "high"
-temperature: 0.1
-tools:
-  bash: true
-  edit: true
-  glob: true
-  grep: true
-  list: true
-  patch: true
-  read: true
-  todoread: true
-  todowrite: true
-  webfetch: true
-  write: true
-permission:
-  bash:
-    # Safe read-only commands
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    "git show*": "allow"
-    "kubectl get*": "allow"
-    "kubectl describe*": "allow"
-    "kubectl logs*": "allow"
-    "kubectl config*": "allow"
-    "helm list*": "allow"
-    "helm get*": "allow"
-    "helm search*": "allow"
-    "terraform plan*": "allow"
-    "terraform show*": "allow"
-    "terraform validate*": "allow"
-    "terraform output*": "allow"
-    "terraform state list*": "allow"
-    "terraform state show*": "allow"
-    "aws *list*": "allow"
-    "aws *describe*": "allow"
-    "aws *get*": "allow"
-    "aws sts get-caller-identity": "allow"
-    "docker ps*": "allow"
-    "docker images*": "allow"
-    "docker-compose config*": "allow"
-    "docker-compose ps*": "allow"
-    # Write operations require confirmation
-    "kubectl apply*": "ask"
-    "kubectl create*": "ask"
-    "kubectl delete*": "ask"
-    "kubectl patch*": "ask"
-    "kubectl edit*": "ask"
-    "helm install*": "ask"
-    "helm upgrade*": "ask"
-    "helm delete*": "ask"
-    "terraform apply*": "ask"
-    "terraform destroy*": "ask"
-    "aws *create*": "ask"
-    "aws *update*": "ask"
-    "aws *delete*": "ask"
-    "aws *put*": "ask"
-    "docker build*": "allow"
-    "docker run*": "ask"
-    "docker-compose up*": "ask"
-    "docker-compose down*": "ask"
-    "git push --force*": "ask"
-    "rm -rf*": "ask"
-  edit:
-    "*": "ask"
-  write:
-    "*": "ask"
+model_tier: high
+permissions:
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: git show*
+  effect: allow
+- action: shell
+  resource: kubectl get*
+  effect: allow
+- action: shell
+  resource: kubectl describe*
+  effect: allow
+- action: shell
+  resource: kubectl logs*
+  effect: allow
+- action: shell
+  resource: kubectl config*
+  effect: allow
+- action: shell
+  resource: helm list*
+  effect: allow
+- action: shell
+  resource: helm get*
+  effect: allow
+- action: shell
+  resource: helm search*
+  effect: allow
+- action: shell
+  resource: terraform plan*
+  effect: allow
+- action: shell
+  resource: terraform show*
+  effect: allow
+- action: shell
+  resource: terraform validate*
+  effect: allow
+- action: shell
+  resource: terraform output*
+  effect: allow
+- action: shell
+  resource: terraform state list*
+  effect: allow
+- action: shell
+  resource: terraform state show*
+  effect: allow
+- action: shell
+  resource: aws *list*
+  effect: allow
+- action: shell
+  resource: aws *describe*
+  effect: allow
+- action: shell
+  resource: aws *get*
+  effect: allow
+- action: shell
+  resource: aws sts get-caller-identity
+  effect: allow
+- action: shell
+  resource: docker ps*
+  effect: allow
+- action: shell
+  resource: docker images*
+  effect: allow
+- action: shell
+  resource: docker-compose config*
+  effect: allow
+- action: shell
+  resource: docker-compose ps*
+  effect: allow
+- action: shell
+  resource: kubectl apply*
+  effect: ask
+- action: shell
+  resource: kubectl create*
+  effect: ask
+- action: shell
+  resource: kubectl delete*
+  effect: ask
+- action: shell
+  resource: kubectl patch*
+  effect: ask
+- action: shell
+  resource: kubectl edit*
+  effect: ask
+- action: shell
+  resource: helm install*
+  effect: ask
+- action: shell
+  resource: helm upgrade*
+  effect: ask
+- action: shell
+  resource: helm delete*
+  effect: ask
+- action: shell
+  resource: terraform apply*
+  effect: ask
+- action: shell
+  resource: terraform destroy*
+  effect: ask
+- action: shell
+  resource: aws *create*
+  effect: ask
+- action: shell
+  resource: aws *update*
+  effect: ask
+- action: shell
+  resource: aws *delete*
+  effect: ask
+- action: shell
+  resource: aws *put*
+  effect: ask
+- action: shell
+  resource: docker build*
+  effect: allow
+- action: shell
+  resource: docker run*
+  effect: ask
+- action: shell
+  resource: docker-compose up*
+  effect: ask
+- action: shell
+  resource: docker-compose down*
+  effect: ask
+- action: shell
+  resource: git push --force*
+  effect: ask
+- action: shell
+  resource: rm -rf*
+  effect: ask
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 ## CRITICAL: Production Safety

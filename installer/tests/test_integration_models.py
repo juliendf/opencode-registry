@@ -13,13 +13,14 @@ from click.testing import CliRunner
 
 from opencode_config.config import Config, DEFAULT_CONFIG
 from opencode_config.utils.copy import CopyManager
+from opencode_config.utils.installed_db import InstalledDB
 from opencode_config.utils.template import TemplateEngine
 from opencode_config.commands.models import models
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def temp_dir():
@@ -58,9 +59,16 @@ def target_dir(temp_dir):
     return t
 
 
+@pytest.fixture
+def db(temp_dir):
+    """InstalledDB backed by a temp JSON file."""
+    return InstalledDB(db_path=temp_dir / "installed.json")
+
+
 # ---------------------------------------------------------------------------
 # Config + TemplateEngine integration
 # ---------------------------------------------------------------------------
+
 
 class TestConfigModelTierIntegration:
     def test_default_tiers_are_set(self, real_config):
@@ -118,6 +126,7 @@ class TestTemplateEngineWithRealConfig:
 # Full pipeline: config → copy → installed file
 # ---------------------------------------------------------------------------
 
+
 class TestFullInstallPipeline:
     def _make_component(self, registry, name, tier):
         f = registry / "opencode" / "agents" / f"{name}.md"
@@ -153,19 +162,19 @@ class TestFullInstallPipeline:
         installed = (target_dir / "agents" / "doc-writer.md").read_text()
         assert "model: provider/cheap-model" in installed
 
-    def test_reinstall_after_tier_change_updates_model(self, real_config, registry, target_dir):
+    def test_reinstall_after_tier_change_updates_model(self, real_config, registry, target_dir, db):
         """Re-running install after changing tier config should update the installed file."""
         real_config.set_model_tier("medium", "provider/old-model")
         self._make_component(registry, "coder", "medium")
 
-        cm = CopyManager(registry, target_dir, real_config)
+        cm = CopyManager(registry, target_dir, real_config, db=db)
         cm.install_package("opencode")
         first_install = (target_dir / "agents" / "coder.md").read_text()
         assert "model: provider/old-model" in first_install
 
         # Change tier model and reinstall
         real_config.set_model_tier("medium", "provider/new-model")
-        cm2 = CopyManager(registry, target_dir, real_config)
+        cm2 = CopyManager(registry, target_dir, real_config, db=db)
         cm2.install_package("opencode")
         second_install = (target_dir / "agents" / "coder.md").read_text()
         assert "model: provider/new-model" in second_install
@@ -204,12 +213,14 @@ class TestFullInstallPipeline:
 # CLI `models` command integration
 # ---------------------------------------------------------------------------
 
+
 class TestModelsCommandIntegration:
     def _invoke(self, args, config_file):
         """Invoke models command with isolated config."""
         runner = CliRunner()
         # Patch Config to use our temp file
         from unittest.mock import patch
+
         with patch("opencode_config.commands.models.Config") as MockConfig:
             cfg = Config(config_file=config_file)
             MockConfig.return_value = cfg

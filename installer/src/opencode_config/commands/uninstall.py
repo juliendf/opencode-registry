@@ -17,7 +17,12 @@ console = Console()
 @click.option("--group", "-g", help="Uninstall a bundle/group")
 @click.option("--all", "-a", "uninstall_all", is_flag=True, help="Uninstall everything")
 @click.option("--dry-run", "-n", is_flag=True, help="Preview changes without uninstalling")
-def uninstall(component_id: str, group: str, uninstall_all: bool, dry_run: bool):
+@click.option(
+    "--force",
+    is_flag=True,
+    help="Delete locally modified files (backing them up first)",
+)
+def uninstall(component_id: str, group: str, uninstall_all: bool, dry_run: bool, force: bool):
     """Uninstall a component, bundle, or everything."""
     config = Config()
     db = InstalledDB()
@@ -33,7 +38,7 @@ def uninstall(component_id: str, group: str, uninstall_all: bool, dry_run: bool)
     target_dir = config.target_dir
 
     # Initialize CopyManager
-    copy_manager = CopyManager(registry_path, target_dir, config)
+    copy_manager = CopyManager(registry_path, target_dir, config, db=db)
 
     console.print(f"[dim]Target directory: {target_dir}[/dim]")
     console.print(f"[dim]Registry path: {registry_path}[/dim]\n")
@@ -56,7 +61,7 @@ def uninstall(component_id: str, group: str, uninstall_all: bool, dry_run: bool)
         ) as progress:
             progress.add_task("Uninstalling all components...", total=None)
 
-            success = copy_manager.uninstall_package("opencode", dry_run=dry_run)
+            success = copy_manager.uninstall_package("opencode", dry_run=dry_run, force=force)
 
             if success and not dry_run:
                 db.data["installed"] = {
@@ -93,7 +98,7 @@ def uninstall(component_id: str, group: str, uninstall_all: bool, dry_run: bool)
         ) as progress:
             progress.add_task(f"Uninstalling bundle '{group}'...", total=None)
 
-            success = copy_manager.uninstall_package("opencode", dry_run=dry_run)
+            success = copy_manager.uninstall_package("opencode", dry_run=dry_run, force=force)
 
             if success and not dry_run:
                 db.data["bundles"].pop(group, None)

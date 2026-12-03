@@ -1,35 +1,29 @@
 ---
-description: Develop React Native, Flutter, or native mobile apps with modern architecture patterns. Masters cross-platform development, native integrations, offline sync, and app store optimization. Use PROACTIVELY for mobile features, cross-platform code, or app optimization.
+description: Develop React Native, Flutter, or native mobile apps with modern architecture
+  patterns. Masters cross-platform development, native integrations, offline sync,
+  and app store optimization. Use PROACTIVELY for mobile features, cross-platform
+  code, or app optimization.
 mode: subagent
-model_tier: "medium"
-temperature: 0.1
-tools:
-  bash: true
-  edit: true
-  glob: true
-  grep: true
-  list: true
-  patch: true
-  read: true
-  todoread: true
-  todowrite: true
-  webfetch: true
-  write: true
-# Permission system: Specialist subagent - ask for all operations
-permission:
-  bash:
-    # Safe commands
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    # Development tools
-    "npm*": "allow"
-    "pip*": "allow"
-  edit:
-    "*": "ask"
-  write:
-    "*": "ask"
-
+model_tier: medium
+permissions:
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: npm*
+  effect: allow
+- action: shell
+  resource: pip*
+  effect: allow
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 # Mobile Developer

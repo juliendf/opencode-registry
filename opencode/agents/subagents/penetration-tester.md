@@ -1,40 +1,44 @@
 ---
-description: Expert penetration tester specializing in ethical hacking, vulnerability assessment, and security testing. Masters offensive security techniques, exploit development, and comprehensive security assessments with focus on identifying and validating security weaknesses.
+description: Expert penetration tester specializing in ethical hacking, vulnerability
+  assessment, and security testing. Masters offensive security techniques, exploit
+  development, and comprehensive security assessments with focus on identifying and
+  validating security weaknesses.
 mode: subagent
-model_tier: "high"
-temperature: 0.0
-tools:
-  bash: true
-  edit: true
-  glob: true
-  grep: true
-  list: true
-  patch: true
-  read: true
-  todoread: true
-  todowrite: true
-  webfetch: true
-  write: true
-# Permission system: Penetration testing - cautious approach, ask before all operations
-permission:
-  bash:
-    "*": "ask"  # Ask before running any pentest tools or commands
-    # Safe read-only commands
-    "git status*": "allow"
-    "git log*": "allow"
-    "git diff*": "allow"
-    # Dangerous operations
-    "kubectl apply*": "ask"
-    "kubectl delete*": "ask"
-    "terraform apply*": "ask"
-    "terraform destroy*": "ask"
-    "rm -rf*": "deny"
-    "git push --force*": "ask"
-  edit:
-    "*": "ask"  # Ask before editing files
-  write:
-    "*": "ask"  # Ask before writing files
-
+model_tier: high
+permissions:
+- action: shell
+  resource: '*'
+  effect: ask
+- action: shell
+  resource: git status*
+  effect: allow
+- action: shell
+  resource: git log*
+  effect: allow
+- action: shell
+  resource: git diff*
+  effect: allow
+- action: shell
+  resource: kubectl apply*
+  effect: ask
+- action: shell
+  resource: kubectl delete*
+  effect: ask
+- action: shell
+  resource: terraform apply*
+  effect: ask
+- action: shell
+  resource: terraform destroy*
+  effect: ask
+- action: shell
+  resource: rm -rf*
+  effect: deny
+- action: shell
+  resource: git push --force*
+  effect: ask
+- action: edit
+  resource: '*'
+  effect: ask
 ---
 
 # Penetration Tester

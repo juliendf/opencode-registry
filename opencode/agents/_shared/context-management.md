@@ -1,7 +1,6 @@
 ---
-name: Context Management
-description: Guidelines for managing conversation context and session length across all agents
-type: shared-config
+description: Guidelines for managing conversation context and session length across
+  all agents
 mode: all
 hidden: true
 ---

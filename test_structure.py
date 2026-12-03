@@ -35,6 +35,21 @@ SUBAGENTS_DIR = AGENTS_DIR / "subagents"
 SKILLS_DIR = OPENCODE_DIR / "skills"
 SHARED_DIR = AGENTS_DIR / "_shared"
 
+# V1 agent frontmatter keys forbidden in OpenCode V2. A file containing any V2
+# field is read entirely as V2, silently dropping every V1 field — so even one
+# leftover V1 key breaks the whole agent. See check_no_v1_frontmatter().
+FORBIDDEN_V1_KEYS = {
+    "temperature",
+    "top_p",
+    "prompt",
+    "permission",
+    "tools",
+    "disable",
+    "maxSteps",
+    "todoread",
+    "todowrite",
+}
+
 
 @dataclass
 class CheckResult:
@@ -177,6 +192,34 @@ class StructureValidator:
             "Frontmatter valid", passed, f"{len(invalid)} issues found", invalid
         )
 
+    def check_no_v1_frontmatter(self):
+        """Verify no agent file carries forbidden V1 frontmatter keys.
+
+        OpenCode V2 reads a file containing any V2 field entirely as V2 and
+        drops every V1 field with a warning, so a single leftover V1 key
+        (temperature, tools, permission, ...) invalidates the whole agent.
+        """
+        offenders = []
+        checked = 0
+
+        for path in sorted(AGENTS_DIR.rglob("*.md")):
+            fm = self._parse_frontmatter(path)
+            checked += 1
+            if not isinstance(fm, dict):
+                continue
+            present = sorted(FORBIDDEN_V1_KEYS & set(fm.keys()))
+            if present:
+                offenders.append(
+                    f"{path.relative_to(REPO_ROOT)}: {', '.join(present)}"
+                )
+
+        self._add_result(
+            "No V1 frontmatter keys",
+            len(offenders) == 0 and checked > 0,
+            f"{len(offenders)} of {checked} agent files use forbidden V1 keys",
+            offenders,
+        )
+
     def check_delegation_consistency(self):
         """Verify agents only delegate to existing subagents or primary agents."""
         import re
@@ -295,7 +338,9 @@ class StructureValidator:
         bloated = []
         for name, path in self.primary_agents.items():
             lines = path.read_text().count("\n")
-            if lines > 120:  # Generous threshold
+            # V2 permissions use one {action, resource, effect} entry per rule
+            # instead of a compact V1 map, so frontmatter is naturally longer.
+            if lines > 200:  # Generous threshold
                 bloated.append(f"{name}: {lines} lines")
 
         passed = len(bloated) == 0
@@ -320,6 +365,7 @@ class StructureValidator:
         self.check_skills_exist()
         self.check_shared_files_exist()
         self.check_frontmatter_valid()
+        self.check_no_v1_frontmatter()
         self.check_delegation_consistency()
         self.check_no_stale_references()
         self.check_bundles_valid()
